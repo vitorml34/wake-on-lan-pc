@@ -1,12 +1,12 @@
 # wol-rpi3-image
 
 ## Status
-in progress (2026-12-15): task structure created, design not started.
+in progress (2026-12-15): task structure created, design not started. Deadline 2026-12-19.
 
 ## Context
 - Type: new feature (personal project)
 - Jira: none (personal task)
-- Deadline: unknown
+- Deadline: 2026-12-19
 - Priority: unknown
 
 Goal: build a Raspberry Pi 3 Model B image that can be flashed to an SD card and
@@ -17,8 +17,11 @@ boots the board. From the Pi it must be possible to:
 Constraints:
 - Validate the image in QEMU before flashing it to the board.
 - Size is not a concern (big SD card); no need for a minimal image.
-- Personal project: nothing goes to sandbox-vlima (Padtec notes repo). Remote copy
-  goes to the personal GitHub account (vitorml34).
+- Public GitHub repo (vitorml34/wake-on-lan-pc): no private data in git (PC MAC,
+  Wi-Fi credentials, Tailscale key). Keep them in git-ignored files (`secrets/`, `*.env`)
+  or a separate private repo, and inject them at build/flash time.
+- Network: PC is on Ethernet. Pi will likely be on Wi-Fi (Ethernet if a cable turns up),
+  so the image must support both.
 
 ## Next steps
 - [ ] Answer open questions (see Notes)
@@ -32,16 +35,19 @@ Constraints:
 
 ## Done
 - 2026-12-15: created repo layout (`tasks/`, `docs/`) and this README.
+- 2026-12-15: answers: deadline 2026-12-19, Pi on Wi-Fi (maybe Ethernet), PC on Ethernet,
+  public repo, Tailscale login TBD, no project CLAUDE.md.
 
 ## Notes
 ### Open questions
-- PC MAC address and LAN broadcast address (needed for the WoL command; keep out of git
-  if the repo is public).
-- Pi network: Ethernet or Wi-Fi? (Pi 3B Wi-Fi is 2.4 GHz only.) WoL packets are sent
-  on the LAN, so either works as long as the Pi is on the same L2 segment as the PC.
-- Tailscale login: auth key at first boot, or manual `tailscale up` over SSH on the LAN?
-  An auth key is a secret: never commit it; inject it at build or flash time.
-- GitHub repo: private or public?
+- PC MAC address and LAN broadcast address (needed for the WoL command; secret file).
+- Tailscale login: TBD. Auth key at first boot, or manual `tailscale up` over SSH on the
+  LAN? An auth key is a secret: never commit it.
+- Wi-Fi: the Pi 3B radio is 2.4 GHz only, so the router must offer a 2.4 GHz SSID.
+  The Wi-Fi to Ethernet path must forward broadcast (usually fine on a home router
+  that bridges both); if not, send the WoL to the PC's unicast IP with a static ARP
+  entry, or use a directed broadcast.
+- QEMU cannot emulate the Pi Wi-Fi chip: Wi-Fi config can only be checked on the board.
 
 ### Build approach options (to decide)
 1. Customize the official Raspberry Pi OS Lite (arm64, Bookworm) image: loop-mount,
