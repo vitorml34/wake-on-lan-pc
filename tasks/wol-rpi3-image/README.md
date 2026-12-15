@@ -26,7 +26,6 @@ Constraints:
 ## Next steps
 - [ ] Answer open questions (see Notes)
 - [ ] Choose build approach (see Notes: options)
-- [ ] Install host tools (qemu-system-aarch64 is not installed; docker is)
 - [ ] Write the image build script
 - [ ] Boot the image in QEMU (`-M raspi3b`): check boot, SSH, `wakeonlan` present, tailscaled running
 - [ ] Flash to SD card and boot on the real Pi 3B
@@ -36,7 +35,11 @@ Constraints:
 ## Done
 - 2026-12-15: created repo layout (`tasks/`, `docs/`) and this README.
 - 2026-12-15: answers: deadline 2026-12-19, Pi on Wi-Fi (maybe Ethernet), PC on Ethernet,
-  public repo, Tailscale login TBD, no project CLAUDE.md.
+  public repo, Tailscale login TBD.
+- 2026-12-15: added workspace `CLAUDE.md`; commits use the personal Gmail (history rewritten).
+- 2026-12-15: host tools installed: QEMU 8.2.2 (`raspi3b` machine available), qemu-user-static
+  with binfmt (F flag, so chroot needs no copied static binary). Latest base image:
+  `2026-12-15-raspios-trixie-arm64-lite.img.xz`.
 
 ## Notes
 ### Open questions
@@ -48,6 +51,10 @@ Constraints:
   that bridges both); if not, send the WoL to the PC's unicast IP with a static ARP
   entry, or use a directed broadcast.
 - QEMU cannot emulate the Pi Wi-Fi chip: Wi-Fi config can only be checked on the board.
+
+### Host vs Docker
+Host tools for now (QEMU installed on the host). If more dependencies show up (e.g. a Yocto
+build), move the build into a Docker container instead of installing more on the host.
 
 ### Build approach options (to decide)
 1. Customize the official Raspberry Pi OS Lite (arm64, Bookworm) image: loop-mount,
