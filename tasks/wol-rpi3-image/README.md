@@ -31,6 +31,8 @@ Constraints:
 - [ ] Flash to SD card and boot on the real Pi 3B
 - [ ] Join tailnet, send WoL to the PC from outside the LAN, confirm the PC wakes
 - [ ] Check the PC side: WoL enabled in BIOS/UEFI and in the NIC (OS driver setting)
+- [ ] Serial console (option B, see Notes): buy a 3.3 V FT232RL/CP2102 USB-TTL adapter, wire it
+      to the Pi UART, enable `serial-getty@ttyUSB0` on the PC, `disable-bt` + `enable_uart=1` on the Pi
 
 ## Done
 - 2026-12-15: created repo layout (`tasks/`, `docs/`) and this README.
@@ -51,6 +53,21 @@ Constraints:
   that bridges both); if not, send the WoL to the PC's unicast IP with a static ARP
   entry, or use a directed broadcast.
 - QEMU cannot emulate the Pi Wi-Fi chip: Wi-Fi config can only be checked on the board.
+
+### Serial console from the Pi to the PC (decided 2026-12-17: option B)
+PC: ASUS PRIME B550M-K, Ryzen 5 3600 (no iGPU), Omarchy. The board has no serial port on the
+back panel (the D-Sub/DVI-like ports are video outputs, which don't work without an iGPU); it has an
+internal COM header.
+- A: COM header + bracket cable + USB-RS232 adapter on the Pi. Gets kernel console and maybe
+  the LUKS prompt, but needs opening the PC and extra cabling. Rejected for that reason.
+- **B (chosen)**: 3.3 V USB-TTL adapter (FT232RL/CP2102) in a PC back-panel USB port, wired to
+  the Pi GPIO UART: adapter TX -> pin 10, RX -> pin 8, GND -> pin 6. All cabling stays outside.
+  - Leave adapter VCC unconnected (it is an output; tying it to the Pi rail back-powers
+    the PC USB rail when the PC is off).
+  - Set the adapter logic jumper to 3.3 V (often ships at 5 V).
+  - Optional 1 kOhm in series on Pi TX, against leakage into the unpowered adapter.
+  - Limits: login shell only after Linux is up; no BIOS, boot menu, kernel console or LUKS
+    prompt. Remote LUKS unlock, if needed, is better done over the network (SSH in initramfs).
 
 ### Host vs Docker
 Host tools for now (QEMU installed on the host). If more dependencies show up (e.g. a Yocto
